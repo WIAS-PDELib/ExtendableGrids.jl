@@ -69,19 +69,51 @@ refind4face = refind4face_ref(grid, inds)
 gref = RGB_refine(grid, copy(mark5))
 @test num_sources(gref[CellNodes]) > num_sources(grid[CellNodes])
 
-# bisect_refine: bisection-based formulation of the same rules
+# bisect_refine: consecutive bisections of the reference face
 # marking all faces = bisect3 in every cell (all faces bisected, 4 children)
 gall = bisect_refine(grid, fill(true, nfaces))
 @test num_sources(gall[CellNodes]) == 4 * ncells
 @test length(gall[CellParents]) == 4 * ncells
 
-# bisect_refine and RGB_refine generate identical grids for the same markers
+# bisect3 refines the same faces as red (same midpoints) but differs in how
+# the center quad is triangulated: bisect3 retains the median of the
+# reference face, red connects the midpoints of the other two faces
 g1 = RGB_refine(grid, copy(mark5))
 g2 = bisect_refine(grid, copy(mark5))
 @test g2[Coordinates] == g1[Coordinates]
-@test g2[CellNodes] == g1[CellNodes]
 @test g2[BFaceNodes] == g1[BFaceNodes]
 @test g2[CellParents] == g1[CellParents]
+
+gred = RGB_refine(grid, fill(true, nfaces))
+@test gall[Coordinates] == gred[Coordinates]
+@test gall[CellNodes] != gred[CellNodes]
+
+# the median between the apex and the reference face midpoint is a child edge
+CN0 = grid[CellNodes]
+co0 = grid[Coordinates]
+function find_node(g, x)
+    for j in 1:size(g[Coordinates], 2)
+        all(isapprox.(g[Coordinates][:, j], x)) && return j
+    end
+    error("node not found")
+end
+c = 1
+n1, n2, n3 = CN0[1, c], CN0[2, c], CN0[3, c]
+m12 = find_node(gall, (co0[:, n1] + co0[:, n2]) / 2)
+m13 = find_node(gall, (co0[:, n1] + co0[:, n3]) / 2)
+m23 = find_node(gall, (co0[:, n2] + co0[:, n3]) / 2)
+kids = [gall[CellNodes][:, j] for j in findall(==(c), gall[CellParents])]
+@test length(kids) == 4
+@test any(n3 in kid && m12 in kid for kid in kids)
+@test !any(m13 in kid && m23 in kid for kid in kids)
+
+# bisect1/bisect2 coincide with the green/blue patterns, bisect3 does not match red
+for mf in ([true, false, false], [true, true, false], [true, false, true], [false, false, false])
+    @test ExtendableGrids.bisect_refinement_rule(Triangle2D, copy(mf)) ==
+          ExtendableGrids.RGB_refinement_rule(Triangle2D, copy(mf))
+end
+@test ExtendableGrids.bisect_refinement_rule(Triangle2D, [true, true, true]) !=
+      ExtendableGrids.RGB_refinement_rule(Triangle2D, [true, true, true])
 
 # a single marked face + closure yields a valid conforming refinement
 mark_one = zeros(Bool, nfaces)

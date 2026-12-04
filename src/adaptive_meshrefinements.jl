@@ -93,7 +93,7 @@ const _no_refinement_Triangle2D = reshape([1 2 3], 3, 1)
 const _red_refinement_Triangle2D = [1 4 6; 4 2 5; 6 5 3; 5 6 4]'
 const _blueR_refinement_Triangle2D = [3 1 4; 4 2 5; 3 4 5]'
 const _blueL_refinement_Triangle2D = [1 4 6; 2 3 4; 4 3 6]'
-const _gree_refinement_Triangle2D = [3 1 4; 2 3 4]'
+const _green_refinement_Triangle2D = [3 1 4; 2 3 4]'
 
 function RGB_refinement_rule(::Type{<:Triangle2D}, marked_faces::Array{Bool, 1})
     if any(marked_faces) == true
@@ -105,22 +105,26 @@ function RGB_refinement_rule(::Type{<:Triangle2D}, marked_faces::Array{Bool, 1})
         elseif marked_faces[2] == false && marked_faces[3] == true
             return _blueL_refinement_Triangle2D
         elseif marked_faces[2] == false && marked_faces[3] == false
-            return _gree_refinement_Triangle2D
+            return _green_refinement_Triangle2D
         end
     else
         return _no_refinement_Triangle2D
     end
 end
 
-# bisection terminology for the same refinement rules of TRIANGLE2D:
+# bisection terminology for the refinement rules of TRIANGLE2D:
 # bisect1 = one bisection of the reference face (2 children, = green)
 # bisect2 = two consecutive bisections, one child also bisected (3 children, = blue)
 # bisect3 = three consecutive bisections, both children also bisected,
-#           such that all faces are bisected (4 children, = red)
-const _bisect1_refinement_Triangle2D = _gree_refinement_Triangle2D
+#           such that all faces are bisected (4 children)
+# the new bisection face of a child is the face opposite to the bisected face
+const _bisect1_refinement_Triangle2D = _green_refinement_Triangle2D
 const _bisect2R_refinement_Triangle2D = _blueR_refinement_Triangle2D
 const _bisect2L_refinement_Triangle2D = _blueL_refinement_Triangle2D
-const _bisect3_refinement_Triangle2D = _red_refinement_Triangle2D
+# children (1,m12,m13), (m12,3,m13), (m12,2,m23), (m12,m23,3): differs from
+# red refinement, which triangulates the center quad along (m13,m23) instead
+# of retaining the median (3,m12) of the reference face
+const _bisect3_refinement_Triangle2D = [1 4 6; 4 3 6; 4 2 5; 4 5 3]'
 
 function bisect_refinement_rule(::Type{<:Triangle2D}, marked_faces::Array{Bool, 1})
     if any(marked_faces) == true
@@ -161,12 +165,14 @@ $(TYPEDSIGNATURES)
 
 generates a new ExtendableGrid by bisection-based mesh refinement of triangular meshes.
 
-Same refinement patterns as [`RGB_refine`](@ref), expressed in terms of bisections:
-each refined triangle is bisected one, two or three times consecutively.
-- bisect1: only the reference face is bisected (2 children, corresponds to green)
-- bisect2: two consecutive bisections (3 children, corresponds to blue)
+Bisection-based refinement of triangular meshes: each refined triangle is
+bisected one, two or three times consecutively, where the new bisection face
+of a child is the face opposite to the bisected face.
+- bisect1: only the reference face is bisected (2 children, = green)
+- bisect2: two consecutive bisections (3 children, = blue)
 - bisect3: three consecutive bisections such that all faces are bisected
-  (4 children, corresponds to red)
+  (4 children); unlike red refinement, the median of the reference face is
+  retained, so the child triangulation differs from [`RGB_refine`](@ref)
 
 The bool array facemarkers determines which faces should be bisected. Note, that a closuring is performed
 such that the first face in every triangle with a marked face is also refined.
