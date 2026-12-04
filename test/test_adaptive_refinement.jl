@@ -110,10 +110,10 @@ kids = [gall[CellNodes][:, j] for j in findall(==(c), gall[CellParents])]
 # bisect1/bisect2 coincide with the green/blue patterns, bisect3 does not match red
 for mf in ([true, false, false], [true, true, false], [true, false, true], [false, false, false])
     @test ExtendableGrids.bisect_refinement_rule(Triangle2D, copy(mf)) ==
-          ExtendableGrids.RGB_refinement_rule(Triangle2D, copy(mf))
+        ExtendableGrids.RGB_refinement_rule(Triangle2D, copy(mf))
 end
 @test ExtendableGrids.bisect_refinement_rule(Triangle2D, [true, true, true]) !=
-      ExtendableGrids.RGB_refinement_rule(Triangle2D, [true, true, true])
+    ExtendableGrids.RGB_refinement_rule(Triangle2D, [true, true, true])
 
 # a single marked face + closure yields a valid conforming refinement
 mark_one = zeros(Bool, nfaces)
