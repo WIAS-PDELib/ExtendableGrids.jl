@@ -448,6 +448,11 @@ end
 end
 
 
+@testset "Adaptive refinement marking" begin
+    include("test_adaptive_refinement.jl")
+end
+
+
 @testset "        BinnedPointList" begin
     include("testbinned.jl")
 end
