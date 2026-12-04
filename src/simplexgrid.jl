@@ -297,17 +297,19 @@ function simplexgrid(_X::AbstractVector, _Y::AbstractVector; bregions = [1, 2, 3
             p01 = ip + nx
             p11 = ip + 1 + nx
 
+            # longest edge = diagonal becomes reference face (face 1),
+            # such that bisection-based refinements preserve this property
             icell = icell + 1
-            cellnodes[1, icell] = p00
-            cellnodes[2, icell] = p10
-            cellnodes[3, icell] = p11
+            cellnodes[1, icell] = p11
+            cellnodes[2, icell] = p00
+            cellnodes[3, icell] = p10
             cellregions[icell] = cellregion
 
 
             icell = icell + 1
-            cellnodes[1, icell] = p11
-            cellnodes[2, icell] = p01
-            cellnodes[3, icell] = p00
+            cellnodes[1, icell] = p00
+            cellnodes[2, icell] = p11
+            cellnodes[3, icell] = p01
             cellregions[icell] = cellregion
         end
     end
@@ -321,8 +323,8 @@ function simplexgrid(_X::AbstractVector, _Y::AbstractVector; bregions = [1, 2, 3
         n2 = cellnodes[2, icell]
         n3 = cellnodes[3, icell]
         ibface = check_insert_bface(ibface, coord, n1, n2)
-        ibface = check_insert_bface(ibface, coord, n1, n3)
         ibface = check_insert_bface(ibface, coord, n2, n3)
+        ibface = check_insert_bface(ibface, coord, n3, n1)
     end
     @assert(ibface == num_bfacenodes)
 

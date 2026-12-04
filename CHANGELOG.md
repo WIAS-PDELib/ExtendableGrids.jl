@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.22.0] - 2026-12-04
+- New adaptive marking function `max_mark`: marks faces whose (cell-averaged) refinement
+  indicator exceeds `theta` times the maximum indicator (complement to `bulk_mark`)
+- New refinement option `bisect_refine`: same refinement patterns as `RGB_refine`,
+  expressed as one/two/three consecutive bisections (bisect1/bisect2/bisect3);
+  `RGB_refine` (and red refinement) remain available unchanged
+- `simplexgrid(X, Y)` now orders cell nodes such that face 1 (the refinement reference
+  face) is the longest edge of each triangle, which improves angle quality of
+  bisection-based refinements
+  (note: this changes the node numbering of generated grids)
+- Added UnicodePlots to the test environment
+
 ## [1.21.0] - 2026-11-28
 - fix `volume` allocation detection/generation by introducing another barrier function
 - Recursive Metis partitioning passes the `ccorder` option with `Metis.Options` for each call

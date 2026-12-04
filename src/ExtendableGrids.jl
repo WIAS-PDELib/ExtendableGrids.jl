@@ -153,7 +153,9 @@ export barycentric_refine
 
 include("adaptive_meshrefinements.jl")
 export bulk_mark
+export max_mark
 export RGB_refine
+export bisect_refine
 
 include("l2gtransformations.jl")
 export L2GTransformer, update_trafo!, eval_trafo!, mapderiv!

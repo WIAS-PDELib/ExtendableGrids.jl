@@ -448,6 +448,11 @@ end
 end
 
 
+@testset "Adaptive refinement marking" begin
+    include("test_adaptive_refinement.jl")
+end
+
+
 @testset "        BinnedPointList" begin
     include("testbinned.jl")
 end
@@ -506,10 +511,13 @@ function voronoitest()
     g = simplexgrid(0:0.1:1)
     @test g[VoronoiFaceCenters] ≈ [0.05 0.15 0.25 0.35 0.45 0.55 0.65 0.75 0.85 0.95]
     g = simplexgrid(0:0.5:1, 0:0.5:1)
-    return @test g[VoronoiFaceCenters] ≈ [
+    # compare order-independently (column order depends on face numbering)
+    centers = [
         0.25 0.5 0.25 0.25 0.0 0.75 1.0 0.75 0.75 0.5 0.25 0.25 0.0 1.0 0.75 0.75;
         0.0 0.25 0.25 0.5 0.25 0.0 0.25 0.25 0.5 0.75 0.75 1.0 0.75 0.75 0.75 1.0
     ]
+    sorted_keys(M) = sort([M[1, j] + 1000 * M[2, j] for j in 1:size(M, 2)])
+    return @test sorted_keys(g[VoronoiFaceCenters]) ≈ sorted_keys(centers)
 end
 
 @testset "Voronoi" begin
