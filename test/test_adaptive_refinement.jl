@@ -22,6 +22,22 @@ X = collect(0.0:0.25:1.0)
 Y = collect(0.0:0.25:1.0)
 grid = simplexgrid(X, Y)
 
+# reference face (n1, n2) of simplexgrid triangles must be the longest edge
+function longest_edge_is_reference(grid)
+    CN = grid[CellNodes]
+    co = grid[Coordinates]
+    for c in 1:num_sources(CN)
+        e = sum((co[:, CN[1, c]] - co[:, CN[2, c]]) .^ 2)
+        for (a, b) in ((CN[2, c], CN[3, c]), (CN[3, c], CN[1, c]))
+            if sum((co[:, a] - co[:, b]) .^ 2) > e
+                return false
+            end
+        end
+    end
+    return true
+end
+@test longest_edge_is_reference(grid)
+
 ncells = num_sources(grid[CellNodes])
 nfaces = num_sources(grid[FaceNodes])
 inds = Float64[(c * 7) % 11 for c in 1:ncells]
